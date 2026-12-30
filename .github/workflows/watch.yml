@@ -1,0 +1,42 @@
+name: Watch app
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # A new signing key is made on every run, so a later build only installs
+      # after the older app has been removed from the watch.
+      - name: Create a signing key
+        run: |
+          mkdir -p "$HOME/.android"
+          rm -f "$HOME/.android/debug.keystore"
+          keytool -genkeypair -keystore "$HOME/.android/debug.keystore" \
+            -storepass android -keypass android -alias androiddebugkey \
+            -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+
+      - name: Build NotWearable.apk
+        run: |
+          export JAVA_HOME_FOR_BUILD="$JAVA_HOME"
+          chmod +x gradlew
+          bash build-watch.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NotWearable-apk
+          path: NotWearable.apk
+          if-no-files-found: error
+          retention-days: 30
