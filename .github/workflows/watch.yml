@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
 
       # A new signing key is made on every run, so a later build only installs
       # after the older app has been removed from the watch.
